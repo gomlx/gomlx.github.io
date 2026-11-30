@@ -25,6 +25,7 @@ You can configure which backend to use and specify options in two ways: programm
 Example `config` (or `GOMLX_BACKEND`) values:
 
   * `go`: Forces the pure Go backend.
+  * `cuda`: Uses the pure Go direct CUDA backend (`github.com/gomlx/compute-cuda`, experimental — no CGO, native dynamic shapes, included automatically by `backends/default` on Linux and Windows; select a GPU with e.g. `cuda:device=1`).
   * `xla`: Uses the XLA backend. It will attempt to use one of TPU, CUDA (Nvidia GPU), or CPU in that order.
     You can also specify which XLA plugin to use explicitly: E.g.: `xla:cpu`, `xla:cuda`.
   * `mps`: Uses the Apple Silicon GPU backend via Metal Performance Shaders Graph (`MPSGraph`) on macOS (included automatically by `backends/default` on Darwin).
@@ -297,6 +298,41 @@ The `onnx` backend also supports compiling to WebAssembly (`GOOS=js GOARCH=wasm`
   It formats tensor shapes using GoMLX `shapes.Shape` (including dynamic dimension names), prints operations on a single line per op, and truncates large constant tensors (use `-max_items` or `-n` to control element limit).
 * **Graphical Visualization**: For interactive graphical diagram visualization of ONNX computation graphs, open your `.onnx` model file using [Netron](https://netron.app/).
 
+
+---
+
+### 5. The Pure-Go CUDA Backend (`"cuda"`) *(Experimental)*
+A **Pure-Go (`CGO_ENABLED=0`) direct CUDA backend** implemented in [`github.com/gomlx/compute-cuda`](https://github.com/gomlx/compute-cuda). It dynamically loads NVIDIA's Driver API (`libcuda.so.1` / `nvcuda.dll`) and cuBLAS (`libcublas.so.*` / `cublas64_*.dll`) at runtime and launches precompiled embedded PTX kernels (`compute_75`) directly on NVIDIA GPUs—requiring no CGo and no build-time CUDA Toolkit (`nvcc`).
+
+* **Pros**:
+  * **Zero CGo & zero build-time CUDA dependencies**: Compiles cleanly with `CGO_ENABLED=0`.
+  * **Native dynamic shapes (`DynamicShapesNative`)**: Executes variable batch sizes and sequence lengths with zero JIT recompilation stalls (especially beneficial for embeddings, variable-length inference, and GGUF models).
+  * **Full fused & quantized GPU kernels**: Native CUDA implementations of `FusedActivation` (all 12 activations incl. `SwiGLU`), `FusedSoftmax`, `FusedLayerNorm`/VJP, `FusedDense`/VJP, `FusedAttentionQKVProjection`, FlashAttention-style online-softmax `FusedScaledDotProductAttention`, `FusedTopK`, `QuantizedGather`, and `FusedQuantizedDense`/VJP across `QuantLinear`, `QuantNF4`, and all 12 GGML/GGUF block formats (`Q4_0`–`Q8_0`, `IQ4_NL`, `Q2_K`–`Q8_K`, with GPU dequantization + cuBLAS Tensor Core prefill for `M >= 16`).
+  * **Broad GPU compatibility**: Embedded `compute_75` PTX supports Turing (`sm_75`, e.g., RTX 2080 Ti) through Blackwell (`sm_120`, e.g., RTX 5090), using native `BFloat16`/`Float16` Tensor Cores on Ampere+ (`cc >= 80`) and transparent software `BFloat16` adaptation on pre-Ampere GPUs (`cc < 80`).
+  * **Stream-ordered VRAM pool & zero-copy views**: Uses CUDA 11.2+ `cuMemAllocAsync`/`cuMemFreeAsync`, ref-counted zero-copy views (`Reshape`, `Bitcast`, `Identity`, contiguous `Transpose`/`BroadcastInDim`/`Slice`), and in-place donated-buffer reuse.
+* **Cons / Limitations**:
+  * Freshly made and experimental; does not perform whole-graph JIT kernel fusion like XLA (relies on cuBLAS and GoMLX `FusedOps`).
+  * `FFT` is not yet implemented (`compute.ErrNotImplemented`), and `HasSharedBuffers()` is `false` (discrete GPU VRAM).
+* **Importing**: Automatically included on Linux (`amd64`/`arm64`) and Windows (`amd64`) when importing `github.com/gomlx/gomlx/backends/default`. Exclude it at build time with `-tags=nocuda` (saves ~4.5 MiB of embedded PTX kernels if unused), or import it directly via `import _ "github.com/gomlx/compute-cuda"`.
+
+#### Configuration Options (`GOMLX_BACKEND="cuda[:<options>]"`)
+
+* **`device=<N>`**: CUDA device ordinal to target (default: `0`).
+
+Examples:
+* `GOMLX_BACKEND=cuda`
+* `GOMLX_BACKEND=cuda:device=1`
+
+#### Runtime Requirements & Environment Variables
+
+Requires an NVIDIA GPU (`sm_75` / Turing or newer) with a compatible NVIDIA driver (`libcuda.so.1` / `nvcuda.dll`) and cuBLAS (`libcublas.so.13`/`.12`/`.11`/`.so` or `cublas64_*.dll`).
+
+Library discovery searches in order and reports every checked variable and directory if a library is missing:
+* **`GOMLX_CUDA_LIB_DIR`**: Explicit directory override list (searched first, before OS dynamic linker paths).
+* **`LD_LIBRARY_PATH`** (Linux) / **`PATH`** (Windows) and OS dynamic linker cache (`/etc/ld.so.cache`, `System32`).
+* **`CUDA_PATH`**, **`CUDA_HOME`**, **`CUDA_ROOT`** (and **`CONDA_PREFIX`**, **`VIRTUAL_ENV`** for cuBLAS).
+* Standard system and versioned CUDA Toolkit directories (e.g., `/usr/local/cuda/lib64`, `/usr/local/cuda-*/lib64` newest-first, `/usr/lib/wsl/lib` on WSL2, `/usr/lib/x86_64-linux-gnu`).
+* **`CUDA_VISIBLE_DEVICES`**: Respected by the NVIDIA driver to restrict visible GPU ordinals (included in device-not-found / out-of-range error messages).
 
 ---
 
