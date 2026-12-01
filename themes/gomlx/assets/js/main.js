@@ -95,6 +95,17 @@
     headings.forEach(h => observer.observe(h));
   }
 
+  /* ── Sidebar collapsible subpages ── */
+  document.querySelectorAll('.sidebar-group-toggle').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      const group = btn.closest('.sidebar-group');
+      if (!group) return;
+      const open = group.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+  });
+
   /* ── Mobile sidebar toggle ── */
   const hamburger = document.getElementById('nav-hamburger');
   const sidebar = document.querySelector('.docs-sidebar');

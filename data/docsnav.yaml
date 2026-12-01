@@ -15,6 +15,19 @@
       url: docs/computation-graph/
     - name: Backend
       url: docs/backends/
+      subpages:
+        - name: XLA ("xla")
+          url: docs/backends/xla/
+        - name: Pure Go ("go")
+          url: docs/backends/go/
+        - name: Pure-Go CUDA ("cuda")
+          url: docs/backends/cuda/
+        - name: Apple MPS ("mps")
+          url: docs/backends/mps/
+        - name: Apple MLX ("mlx")
+          url: docs/backends/mlx/
+        - name: ONNX Runtime ("onnx")
+          url: docs/backends/onnx/
     - name: Tensor
       url: docs/tensors/
     - name: Variables & Checkpointing

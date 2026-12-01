@@ -5,25 +5,48 @@
     <div class="sidebar-section">
       <div class="sidebar-section-title">{{ .title }}</div>
       {{ range .pages }}
-      <a href="{{ .url | relURL }}" class="sidebar-link{{ if eq $.RelPermalink (.url | relURL) }} is-active{{ end }}">{{
-        .name }}</a>
+      {{ $pageURL := .url | relURL }}
+      {{ $isSelf := eq $.RelPermalink $pageURL }}
+      {{ if .subpages }}
+      {{ $inSub := false }}
+      {{ range .subpages }}{{ if eq $.RelPermalink (.url | relURL) }}{{ $inSub = true }}{{ end }}{{ end }}
+      <div class="sidebar-group{{ if or $isSelf $inSub }} is-open{{ end }}">
+        <div class="sidebar-group-header">
+          <a href="{{ $pageURL }}" class="sidebar-link{{ if $isSelf }} is-active{{ else if $inSub }} is-parent-active{{ end }}">{{ .name }}</a>
+          <button type="button" class="sidebar-group-toggle" aria-label="Toggle {{ .name }} subpages" aria-expanded="{{ if or $isSelf $inSub }}true{{ else }}false{{ end }}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 4 10 8 6 12"></polyline></svg>
+          </button>
+        </div>
+        <div class="sidebar-subpages">
+          {{ range .subpages }}
+          <a href="{{ .url | relURL }}" class="sidebar-sublink{{ if eq $.RelPermalink (.url | relURL) }} is-active{{ end }}">{{ .name }}</a>
+          {{ end }}
+        </div>
+      </div>
+      {{ else }}
+      <a href="{{ $pageURL }}" class="sidebar-link{{ if $isSelf }} is-active{{ end }}">{{ .name }}</a>
+      {{ end }}
       {{ end }}
     </div>
-    {{ end }}
-    {{ $curated := slice }}
-    {{ range hugo.Data.docsnav }}{{ range .pages }}{{ $curated = $curated | append (.url | absURL) }}{{ end }}{{ end }}
-    {{ $uncurated := slice }}
-    {{ range site.RegularPages }}
-    {{ if not (in $curated .RelPermalink) }}{{ $uncurated = $uncurated | append . }}{{ end }}
-    {{ end }}
-    {{ if $uncurated }}
     {{ end }}
   </aside>
 
   <article class="docs-content">
+    {{ $navParent := "" }}
+    {{ range hugo.Data.docsnav }}
+      {{ range .pages }}
+        {{ $parentEntry := . }}
+        {{ range .subpages }}
+          {{ if eq $.RelPermalink (.url | relURL) }}
+            {{ with site.GetPage $parentEntry.url }}{{ $navParent = . }}{{ end }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
     <nav class="docs-breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a><span>›</span>
       {{ with .Parent }}<a href="{{ .RelPermalink }}">{{ .Title }}</a><span>›</span>{{ end }}
+      {{ with $navParent }}<a href="{{ .RelPermalink }}">{{ .Title }}</a><span>›</span>{{ end }}
       <span>{{ .Title }}</span>
     </nav>
     {{ with .Params.source }}
@@ -36,15 +59,43 @@
     {{ if .GitInfo }}
     <div class="last-updated">Last updated {{ .GitInfo.AuthorDate | time.Format "January 2, 2006" }}</div>
     {{ end }}
-    {{ $navPages := slice }}
-    {{ range hugo.Data.docsnav }}{{ range .pages }}{{ with site.GetPage .url }}{{ $navPages = $navPages | append . }}{{ end }}{{ end }}{{ end }}
-    {{ $curIdx := -1 }}
-    {{ range $i, $p := $navPages }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $curIdx = $i }}{{ end }}{{ end }}
+    {{ $topPages := slice }}
+    {{ range hugo.Data.docsnav }}{{ range .pages }}{{ with site.GetPage .url }}{{ $topPages = $topPages | append . }}{{ end }}{{ end }}{{ end }}
     {{ $prevPage := "" }}
     {{ $nextPage := "" }}
-    {{ if ge $curIdx 0 }}
-    {{ if gt $curIdx 0 }}{{ $prevPage = index $navPages (sub $curIdx 1) }}{{ end }}
-    {{ if lt $curIdx (sub (len $navPages) 1) }}{{ $nextPage = index $navPages (add $curIdx 1) }}{{ end }}
+    {{ $topIdx := -1 }}
+    {{ range $i, $p := $topPages }}{{ if eq $p.RelPermalink $.RelPermalink }}{{ $topIdx = $i }}{{ end }}{{ end }}
+    {{ if ge $topIdx 0 }}
+      {{ if gt $topIdx 0 }}{{ $prevPage = index $topPages (sub $topIdx 1) }}{{ end }}
+      {{ if lt $topIdx (sub (len $topPages) 1) }}{{ $nextPage = index $topPages (add $topIdx 1) }}{{ end }}
+    {{ else }}
+      {{ range hugo.Data.docsnav }}
+        {{ range .pages }}
+          {{ $parentEntry := . }}
+          {{ if .subpages }}
+            {{ $subPages := slice }}
+            {{ range .subpages }}{{ with site.GetPage .url }}{{ $subPages = $subPages | append . }}{{ end }}{{ end }}
+            {{ $subIdx := -1 }}
+            {{ range $i, $sp := $subPages }}{{ if eq $sp.RelPermalink $.RelPermalink }}{{ $subIdx = $i }}{{ end }}{{ end }}
+            {{ if ge $subIdx 0 }}
+              {{ if eq $subIdx 0 }}
+                {{ with site.GetPage $parentEntry.url }}{{ $prevPage = . }}{{ end }}
+              {{ else }}
+                {{ $prevPage = index $subPages (sub $subIdx 1) }}
+              {{ end }}
+              {{ if lt $subIdx (sub (len $subPages) 1) }}
+                {{ $nextPage = index $subPages (add $subIdx 1) }}
+              {{ else }}
+                {{ range $ti, $tp := $topPages }}
+                  {{ if and (eq $tp.RelPermalink ($parentEntry.url | relURL)) (lt $ti (sub (len $topPages) 1)) }}
+                    {{ $nextPage = index $topPages (add $ti 1) }}
+                  {{ end }}
+                {{ end }}
+              {{ end }}
+            {{ end }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
     {{ end }}
     <nav class="docs-pagination" aria-label="Page navigation">
       {{ with $prevPage }}

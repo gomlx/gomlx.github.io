@@ -47,3 +47,26 @@ Instead, we do it manually using the `internal/cmd/run_coverage.sh` simple scrip
 It takes some 10-20 minutes to run, and updates the file `docs/converage.out`.
 Once the file is submitted, a GitHub action will update the coverage badge.
 
+## Backend Compliance Testing
+
+To ensure different `compute.Backend` engines behave identically and yield mathematically correct results, GoMLX includes an official compliance test suite in [`github.com/gomlx/compute/support/backendtest`](https://pkg.go.dev/github.com/gomlx/compute/support/backendtest).
+
+If you implement a custom backend, run all compliance checks by calling `backendtest.RunAll` from your test suite:
+
+```go
+package mybackend_test
+
+import (
+    "testing"
+    "github.com/gomlx/compute/support/backendtest"
+)
+
+func TestCompliance(t *testing.T) {
+    // Run all official compliance tests against your backend
+    backendtest.RunAll(t, myBackend)
+}
+```
+
+Compliance tests automatically inspect `backend.Capabilities()` and gracefully skip tests for operations or data types your backend does not yet implement.
+
+

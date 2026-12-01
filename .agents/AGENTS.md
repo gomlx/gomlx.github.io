@@ -4,6 +4,8 @@ The source contents are in `./content` and the theme and custom components are i
 
 It uses Hugo to build the static site in `./public`.
 
+Sidebar navigation and Next/Previous page ordering are configured in `./data/docsnav.yaml`. Top-level entries under `pages` may optionally define `subpages` (e.g., `./content/docs/backends.md` for `/docs/backends/` paired with per-backend sub-pages in `./content/docs/backends/*.md` such as `xla.md`, `go.md`, `cuda.md`, `mps.md`, `mlx.md`, and `onnx.md`), which render as collapsible indented items in the sidebar while keeping linear top-level Next/Previous flow on parent guide pages.
+
 
 Some of the `./content/docs` files are copied from the other repos under `github.com/gomlx/...`, and it
 uses the tool `./cmd/sync_docs` to update those contents.
