@@ -323,6 +323,7 @@ Comma- or semicolon-separated options:
 * **`tf32`** / **`tf32=<bool>`** / **`notf32`**: Enable or disable TF32 Tensor Core math for FP32 GEMMs and BF16 Tensor Core prefill for low-bit (`<= 6-bit`) GGML weights on Ampere+ GPUs (`cc >= 80`) (default: `true`). Use `notf32` or `tf32=false` for strict IEEE FP32 GEMMs.
 * **`streams=<1..8>`**: Number of bounded concurrent execution lanes (dedicated CUDA streams + cuBLAS/cuBLASLt handles + 32 MiB workspaces, default: `2`). Single-threaded callers reuse lane `0` for CUDA Graph cache locality while concurrent callers overlap across lanes.
 * **`graph`** / **`graph=<bool>`** / **`nograph`**: Enable or disable automatic CUDA Graph capture and replay backed by a per-lane shared VRAM arena (default: `true`). Use `nograph` or `graph=false` to force eager stream dispatch (automatically bypassed when `GOMLX_OP_PROFILE` is active or when a graph contains host-sync ops like `NonZero`, `Sort`, `If`, `While`, or `FusedTopK`).
+* **`cudnn`** / **`cudnn=<bool>`** / **`nocudnn`**: Enable or disable optional NVIDIA cuDNN (`libcudnn.so.9`/`.8` or `cudnn64_9.dll`, if installed) for accelerating large 2D NHWC convolutions (`im2col` >= 20 MiB) (default: `true`). Smaller convolutions use built-in direct/`im2col` + `cuBLASLt` kernels, and the backend transparently falls back to built-in kernels when cuDNN is absent. Use `nocudnn` or `cudnn=false` to disable cuDNN explicitly.
 
 Examples:
 * `GOMLX_BACKEND=cuda`
@@ -333,12 +334,12 @@ Examples:
 
 #### Runtime Requirements & Environment Variables
 
-Requires an NVIDIA GPU (`sm_75` / Turing or newer) with a compatible NVIDIA driver (`libcuda.so.1` / `nvcuda.dll`) and cuBLAS (`libcublas.so.13`/`.12`/`.11`/`.so` or `cublas64_*.dll`; `libcublasLt` is loaded optionally for fused bias/activation GEMM epilogues).
+Requires an NVIDIA GPU (`sm_75` / Turing or newer) with a compatible NVIDIA driver (`libcuda.so.1` / `nvcuda.dll`) and cuBLAS (`libcublas.so.13`/`.12`/`.11`/`.so` or `cublas64_*.dll`; `libcublasLt` is loaded optionally for fused bias/activation GEMM epilogues, and `libcudnn.so.9`/`.8` is loaded optionally for large 2D NHWC convolutions).
 
 Library discovery searches in order and reports every checked variable and directory if a library is missing:
 * **`GOMLX_CUDA_LIB_DIR`**: Explicit directory override list (searched first, before OS dynamic linker paths).
 * **`LD_LIBRARY_PATH`** (Linux) / **`PATH`** (Windows) and OS dynamic linker cache (`/etc/ld.so.cache`, `System32`).
-* **`CUDA_PATH`**, **`CUDA_HOME`**, **`CUDA_ROOT`** (and **`CONDA_PREFIX`**, **`VIRTUAL_ENV`** for cuBLAS/cuBLASLt).
+* **`CUDA_PATH`**, **`CUDA_HOME`**, **`CUDA_ROOT`** (and **`CUDNN_PATH`**, **`CONDA_PREFIX`**, **`VIRTUAL_ENV`** for cuBLAS/cuBLASLt/cuDNN).
 * Standard system and versioned CUDA Toolkit directories (e.g., `/usr/local/cuda/lib64`, `/usr/local/cuda-*/lib64` newest-first, `/usr/lib/wsl/lib` on WSL2, `/usr/lib/x86_64-linux-gnu`).
 * **`CUDA_VISIBLE_DEVICES`**: Respected by the NVIDIA driver to restrict visible GPU ordinals (included in device-not-found / out-of-range error messages).
 
