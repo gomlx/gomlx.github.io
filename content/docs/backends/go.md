@@ -75,6 +75,7 @@ The `"go"` backend also accepts the following environment variables for fine-gra
 * **`GOMLX_GO_AVX512_KC`**, **`GOMLX_GO_AVX512_MC`**, **`GOMLX_GO_AVX512_NC`** (and corresponding **`GOMLX_GO_AVX2_*`**, **`GOMLX_GO_NEON_*`**, **`GOMLX_GO_NOSIMD_*`**): Override cache blocking parameters (`KC`, `MC`, `NC`) for matrix multiplication.
 * **`GOMLX_GO_DOT_MATMUL`**: Set to `0` or `false` to disable the tiled `matmul` implementation in `DotGeneral` (enabled by default).
 * **`GOMLX_GO_FUSION`**: Set to `0` or `false` to disable fused operations (enabled by default).
+* **`GOMLX_GO_SPIN_POOL`**: Set to `1`/`true` or `0`/`false` to enable or disable adaptive hardware spin-waiting (`PAUSE` on `amd64`, `ISB` on `arm64`) in the intra-op scheduler queue (`xsync.SpinChan`) between tight back-to-back parallel waves (such as LLM autoregressive decode). Defaults to **enabled on `amd64`** and **disabled on `arm64` and other architectures** (where LIFO-parked wakeups avoid keeping efficiency cores awake on heterogeneous SoCs; see [`GoBackendScheduler.md`](https://github.com/gomlx/compute/blob/main/docs/GoBackendScheduler.md)).
 * **`GOMLX_OP_PROFILE`**: Enables per-operator timing summaries in the Go backend. Set to `1` (or `true`) to print a per-op wall/CPU time breakdown every `5` timed runs (after `1` warm-up run), or set to `<N>` (`N > 1`) to print every `N` runs (combine with `GOMLX_BACKEND="go:ops_sequential"` for isolated per-op wall and CPU times).
 
 ---
