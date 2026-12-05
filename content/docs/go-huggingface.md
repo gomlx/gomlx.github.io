@@ -183,9 +183,39 @@ The repository includes several complete examples under the `examples/` director
 
 * [**`BAAI-bge-small-en-v1.5`**](https://github.com/gomlx/go-huggingface/tree/main/examples/BAAI-bge-small-en-v1.5):
   Demonstrates how to run a BERT-based small, high-performance sentence embedder model (English v1.5) to perform similarity scoring between query and document vectors in GoMLX.
+* [**Databricks Dolly 15K Dataset**](https://github.com/gomlx/go-huggingface/tree/main/examples/dolly):
+  Provides a pre-generated Go struct schema (`dolly.Record`) for streaming the ~15,000 instruction-following records from Databricks Dolly 15K. It includes [`benchmark_generate`](https://github.com/gomlx/go-huggingface/tree/main/examples/dolly/benchmark_generate), a CLI example and benchmark for autoregressive text generation with GoMLX models (supporting SafeTensors and GGUF models, side-by-side Ollama comparisons, and teacher-forced benchmarking).
 * [**`gemma4-e4bit`**](https://github.com/gomlx/go-huggingface/tree/main/examples/gemma4-e4bit):
   Demonstrates how to execute text generation using Google's quantized Gemma-4-E4B-it (4-bit) model, employing a key-value (KV) cache for fast autoregressive generation.
 * [**`kalmgemma3`**](https://github.com/gomlx/go-huggingface/tree/main/examples/kalmgemma3):
   Shows how to load and execute Tencent's KaLM-Embedding-Gemma3-12B-2511 Sentence Encoder for dense vector sentence representation and similarity calculations.
 * [**`msmarco`**](https://github.com/gomlx/go-huggingface/tree/main/examples/msmarco):
   Loads and iterates over Microsoft's MS MARCO passage ranking dataset. It features `benchmark_embed`, a CLI benchmarking binary that measures embedding throughput (passages per second) across various compute backends.
+
+---
+
+## 6. Tested Models (`modeltests`)
+
+The following models are included in the maintained end-to-end test suite under [**`modeltests/`**](https://github.com/gomlx/go-huggingface/tree/main/modeltests) (see [`docs/ModelTests.md`](https://github.com/gomlx/go-huggingface/blob/main/docs/ModelTests.md)). Each model is continuously verified against independent reference runtimes (PyTorch/HuggingFace `transformers` and `llama.cpp` via `yzma`) for tokenization parity, weight loading, embeddings or prefill logits accuracy, KV-cache parity, and teacher-forced autoregressive generation across GoMLX backends:
+
+| Model Repository | Format | Task | Tested Variants |
+| :--- | :--- | :--- | :--- |
+| [`Qwen/Qwen3.5-4B`](https://huggingface.co/Qwen/Qwen3.5-4B) | SafeTensors | Text Generation (Hybrid Gated DeltaNet + GQA) | Default (BF16) |
+| [`unsloth/Qwen3.5-4B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) | GGUF | Text Generation | `Q4_0` |
+| [`google/gemma-4-E4B-it`](https://huggingface.co/google/gemma-4-E4B-it) | SafeTensors | Text Generation (Gated) | Default (BF16) |
+| [`BAAI/bge-small-en-v1.5`](https://huggingface.co/BAAI/bge-small-en-v1.5) | SafeTensors | Sentence Embedding (BERT) | Default (FP32) |
+| [`sentence-transformers/all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) | SafeTensors | Sentence Embedding (BERT) | Default (FP32) |
+| [`ChristianAzinn/bge-base-en-v1.5-gguf`](https://huggingface.co/ChristianAzinn/bge-base-en-v1.5-gguf) | GGUF | Sentence Embedding (BERT) | `Q4_0` |
+| [`second-state/All-MiniLM-L6-v2-Embedding-GGUF`](https://huggingface.co/second-state/All-MiniLM-L6-v2-Embedding-GGUF) | GGUF | Sentence Embedding (BERT) | All 13 quantizations (`Q2_K`, `Q3_K_S`/`M`/`L`, `Q4_0`, `Q4_K_S`/`M`, `Q5_0`, `Q5_K_S`/`M`, `Q6_K`, `Q8_0`, `F16`) |
+| [`tencent/KaLM-Embedding-Gemma3-12B-2511`](https://huggingface.co/tencent/KaLM-Embedding-Gemma3-12B-2511) | SafeTensors | Sentence Embedding (Gemma 3) | Default (BF16) |
+| [`mistralai/Timestral-28M`](https://huggingface.co/mistralai/Timestral-28M) & [`mistralai/Timestral-123M`](https://huggingface.co/mistralai/Timestral-123M) | SafeTensors | Time-Series Forecasting (`models/timestral`) | `28m`, `123m` (FP32) |
+
+{{< callout type="tip" >}}
+Many other model sizes and variants sharing the same architectures (for example `google/gemma-4-E2B-it` or other GGUF quantizations such as `:Q4_K_M`) also work out of the box. You can run the maintained model tests locally in the `go-huggingface` repository with:
+
+```bash
+go test -v -p=1 ./modeltests -modeltests -max_tier=small
+```
+
+See the [LLM Text Generation guide](/docs/llm-text-generation/) for a step-by-step tutorial on running generative LLMs with GoMLX and `go-huggingface`.
+{{< /callout >}}

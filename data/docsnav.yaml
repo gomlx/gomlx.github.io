@@ -54,6 +54,8 @@
   pages:
     - name: go-huggingface
       url: docs/go-huggingface/
+    - name: LLM Text Generation
+      url: docs/llm-text-generation/
     - name: ONNX-GoMLX
       url: docs/onnx-gomlx/
 
