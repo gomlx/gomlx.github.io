@@ -1,6 +1,6 @@
 # [gomlx.github.io -GoMLX Documentation Site](https://gomlx.github.io)
 
-[![Sponsor GoMLX](https://img.shields.io/badge/Sponsor-GoMLX-pink?logo=github&style=round-square)](https://github.com/sponsors/gomlx)
+[![Sponsor GoMLX](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=github)](https://github.com/sponsors/gomlx)
 
 The official documentation website for [GoMLX](https://github.com/gomlx/gomlx) — an accelerated machine learning and math framework for Go.
 
