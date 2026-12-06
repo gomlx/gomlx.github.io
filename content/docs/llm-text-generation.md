@@ -8,7 +8,7 @@ weight: 65
 
 GoMLX provides a high-level autoregressive text generation engine in [`github.com/gomlx/gomlx/ml/zoo/transformer/generate`](https://pkg.go.dev/github.com/gomlx/gomlx/ml/zoo/transformer/generate). Paired with [**go-huggingface**](/docs/go-huggingface/), you can download pre-trained SafeTensors or quantized GGUF language models from HuggingFace Hub, tokenize prompts with their native chat templates, and generate text with KV-caching across any GoMLX backend (`go`, `cuda`, `xla`, `mlx`, `mps`, or `onnx`) — entirely in Go.
 
-This tutorial walks through the full pipeline, based on the patterns used in [`go-huggingface/examples/dolly/benchmark_generate`](https://github.com/gomlx/go-huggingface/tree/main/examples/dolly/benchmark_generate).
+This tutorial walks through the full pipeline, based on the patterns used in [`go-huggingface/benchmarks/generate`](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/generate).
 
 ---
 
@@ -91,7 +91,7 @@ if err != nil {
 }
 ```
 
-Instruction-tuned models expect prompts wrapped in their chat template and terminate turns with a model-specific stop token in addition to the standard EOS token. Following `benchmark_generate`, you can auto-detect common chat templates directly from the tokenizer's vocabulary:
+Instruction-tuned models expect prompts wrapped in their chat template and terminate turns with a model-specific stop token in addition to the standard EOS token. Following `benchmarks/generate`, you can auto-detect common chat templates directly from the tokenizer's vocabulary:
 
 ```go
 type chatTemplate struct {
@@ -583,5 +583,5 @@ When you need finer-grained control — such as separating JIT compilation time 
 
 See the full reference implementations in `go-huggingface`:
 
-* [**`examples/dolly/benchmark_generate`**](https://github.com/gomlx/go-huggingface/tree/main/examples/dolly/benchmark_generate): Full CLI benchmark over the Databricks Dolly 15K dataset with TTFT/decode metrics, Two-Bit prompt bucketing, Ollama side-by-side comparison, and teacher-forced evaluation.
+* [**`benchmarks/generate`**](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/generate): Full CLI benchmark over the Databricks Dolly 15K dataset with TTFT/decode metrics, Two-Bit prompt bucketing, Ollama side-by-side comparison, and teacher-forced evaluation.
 * [**`examples/gemma4-e4bit/demo`**](https://github.com/gomlx/go-huggingface/tree/main/examples/gemma4-e4bit/demo): Minimal CLI using `generate.Generator` with Gemma 4.

@@ -177,20 +177,24 @@ func main() {
 
 ---
 
-## 5. Examples Catalog
+## 5. Examples & Benchmarks Catalog
 
-The repository includes several complete examples under the `examples/` directory showing how to use these packages:
+The repository includes reusable dataset/model examples under `examples/` (part of the root `go-huggingface` module) and end-to-end benchmark CLIs in a separate [`benchmarks/`](https://github.com/gomlx/go-huggingface/tree/main/benchmarks) Go sub-module (so benchmarks can also link `onnx-gomlx` without adding transitive ONNX dependencies to `go-huggingface`):
 
+* [**`benchmarks/embed`**](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/embed):
+  CLI benchmark over Microsoft's MS MARCO passage ranking dataset measuring embedding throughput (passages/s and tokens/s) and peak memory across GoMLX backends for SafeTensors, GGUF, and ONNX models.
+* [**`benchmarks/generate`**](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/generate):
+  CLI benchmark and reference implementation for autoregressive LLM text generation over Databricks Dolly 15K (supporting SafeTensors and GGUF models, TTFT/decode metrics, side-by-side Ollama comparisons, and teacher-forced benchmarking).
 * [**`BAAI-bge-small-en-v1.5`**](https://github.com/gomlx/go-huggingface/tree/main/examples/BAAI-bge-small-en-v1.5):
   Demonstrates how to run a BERT-based small, high-performance sentence embedder model (English v1.5) to perform similarity scoring between query and document vectors in GoMLX.
 * [**Databricks Dolly 15K Dataset**](https://github.com/gomlx/go-huggingface/tree/main/examples/dolly):
-  Provides a pre-generated Go struct schema (`dolly.Record`) for streaming the ~15,000 instruction-following records from Databricks Dolly 15K. It includes [`benchmark_generate`](https://github.com/gomlx/go-huggingface/tree/main/examples/dolly/benchmark_generate), a CLI example and benchmark for autoregressive text generation with GoMLX models (supporting SafeTensors and GGUF models, side-by-side Ollama comparisons, and teacher-forced benchmarking).
+  Provides a pre-generated Go struct schema (`dolly.Record`) for streaming the ~15,000 instruction-following records from Databricks Dolly 15K (used by [`benchmarks/generate`](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/generate)).
 * [**`gemma4-e4bit`**](https://github.com/gomlx/go-huggingface/tree/main/examples/gemma4-e4bit):
   Demonstrates how to execute text generation using Google's quantized Gemma-4-E4B-it (4-bit) model, employing a key-value (KV) cache for fast autoregressive generation.
 * [**`kalmgemma3`**](https://github.com/gomlx/go-huggingface/tree/main/examples/kalmgemma3):
   Shows how to load and execute Tencent's KaLM-Embedding-Gemma3-12B-2511 Sentence Encoder for dense vector sentence representation and similarity calculations.
 * [**`msmarco`**](https://github.com/gomlx/go-huggingface/tree/main/examples/msmarco):
-  Loads and iterates over Microsoft's MS MARCO passage ranking dataset. It features `benchmark_embed`, a CLI benchmarking binary that measures embedding throughput (passages per second) across various compute backends.
+  Loads and iterates over Microsoft's MS MARCO passage ranking dataset (used by [`benchmarks/embed`](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/embed)).
 
 ---
 
