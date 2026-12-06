@@ -6,11 +6,7 @@ weight: 60
 
 <img align="right" src="/img/gopher_sponsorship.jpeg" alt="GoMLX Gopher Sponsorship" width="220px"/>
 
-If you find these projects helpful, please consider donating (using Stripe.com):
-
-
-* [GoMLX Sponsorship for Users](https://donate.stripe.com/aFa6oGcrmghAaItbo4gnK00)
-* [GoMLX Sponsorship for Organizations](https://donate.stripe.com/dRmdR80IEc1k5o92RygnK01)
+If you find these projects helpful, please consider [supporting our work through GitHub Sponsors](https://github.com/sponsors/gomlx).
 
 Your contribution helps us dedicate more time to maintenance and add new features for the entire GoMLX ecosystem.
 
