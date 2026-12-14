@@ -63,6 +63,8 @@
   pages:
     - name: Dynamic Shapes
       url: docs/dynamic-shapes/
+    - name: Profiling
+      url: docs/profiling/
     - name: Debugging
       url: docs/debugging/
     - name: Error Handling
