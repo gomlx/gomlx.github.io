@@ -45,6 +45,14 @@
   <script src="{{ $mainJs.RelPermalink }}"></script>
   {{ end }}
 
+  {{ if .Store.Get "hasLightbox" }}
+  <script type="module">
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      import('https://esm.run/invokers-polyfill');
+    }
+  </script>
+  {{ end }}
+
   {{ if .Store.Get "hasMermaid" }}
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.esm.min.mjs';

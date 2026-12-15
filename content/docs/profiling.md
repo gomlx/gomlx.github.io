@@ -30,6 +30,8 @@ GoMLX provides a zero-external-dependency profiling architecture split into **tw
 - **Perfetto / Chrome Trace Timeline (`.json.gz`)**: Produced by `report.ChromeTrace()`. Shows chronological execution spans, parallel branch tracks, optional intra-op worker chunks (`TimelineIntraOp`), step markers, live temporary memory (bytes), and active worker concurrency in [ui.perfetto.dev](https://ui.perfetto.dev/).
 - **Markdown Summary Table**: Produced by `report.Summary()` for immediate CLI / SSH inspection, grouped by `GroupByScope`, `GroupBySource`, or `GroupByOpType`.
 
+{{< lightbox src="/img/profiling.png" alt="Perfetto UI timeline of a GoMLX training step on the Go backend showing GoMLX Host spans, Execute: Trainer#1, Main Executor and parallel Executor tracks, and annotated Slice op metadata" width="2776" height="1572" caption="Example Perfetto timeline captured with `-profile=ops -profile_serve`, showing `GoMLX Host` spans (`dataset.NextBatch`, `Trainer.TrainStep`), `Execute: Trainer#1`, `Main Executor` and parallel `Executor 2..16` tracks, and per-op scope/shape metadata. Click to view full screen." >}}
+
 ---
 
 ## Standard CLI Flags (`ui/commandline`)

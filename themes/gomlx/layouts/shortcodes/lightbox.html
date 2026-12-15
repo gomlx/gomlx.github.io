@@ -1,0 +1,26 @@
+{{ .Page.Store.Set "hasLightbox" true }}
+{{- $id := printf "lightbox-%d" .Ordinal -}}
+{{- $src := .Get "src" | strings.TrimPrefix "/" | relURL -}}
+{{- $alt := .Get "alt" | default "" -}}
+{{- $caption := .Get "caption" | default "" -}}
+{{- $width := .Get "width" | default "" -}}
+{{- $height := .Get "height" | default "" -}}
+<figure class="lightbox-figure">
+  <button type="button" class="lightbox-trigger" command="show-modal" commandfor="{{ $id }}" aria-label="View full screen: {{ $alt }}">
+    <img src="{{ $src }}" alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} loading="lazy" decoding="async" class="lightbox-thumb">
+    <span class="lightbox-badge" aria-hidden="true">Click to enlarge</span>
+  </button>
+  {{- with $caption }}
+  <figcaption class="lightbox-caption">{{ . | markdownify }}</figcaption>
+  {{- end }}
+</figure>
+<dialog id="{{ $id }}" class="lightbox-dialog" closedby="any" aria-label="{{ $alt }}">
+  <div class="lightbox-toolbar">
+    <a class="lightbox-open-raw" href="{{ $src }}" target="_blank" rel="noopener">Open full image ↗</a>
+    <button type="button" class="lightbox-close" command="close" commandfor="{{ $id }}" autofocus aria-label="Close full-screen preview">✕</button>
+  </div>
+  <img src="{{ $src }}" alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} decoding="async" class="lightbox-full-img">
+  {{- with $caption }}
+  <p class="lightbox-dialog-caption">{{ . | markdownify }}</p>
+  {{- end }}
+</dialog>
