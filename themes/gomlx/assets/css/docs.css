@@ -436,6 +436,10 @@
   vertical-align: top;
 }
 
+.docs-body td:first-child code {
+  white-space: nowrap;
+}
+
 .docs-body tr:last-child td {
   border-bottom: none;
 }

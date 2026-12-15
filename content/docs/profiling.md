@@ -4,6 +4,8 @@ lead: "Measure per-operation latency, GPU/CPU timelines in Perfetto, and source-
 weight: 48
 ---
 
+{{< lightbox src="/img/profiling.png" alt="Perfetto UI timeline of a GoMLX training step on the Go backend showing GoMLX Host spans, Execute: Trainer#1, Main Executor and parallel Executor tracks, and annotated Slice op metadata" width="2776" height="1572" priority="high" caption="Example Perfetto timeline captured with `-profile=ops -profile_serve`, showing `GoMLX Host` spans (`dataset.NextBatch`, `Trainer.TrainStep`), `Execute: Trainer#1`, `Main Executor` and parallel `Executor 2..16` tracks, and per-op scope/shape metadata. Click to view full screen." >}}
+
 {{< callout type="note" >}}
 **Experimental API:** The profiling APIs (`compute.Builder` annotations, `github.com/gomlx/compute/profile`, `graph.WithAnnotations`, and `commandline.CreateProfileFlags`) are currently **experimental** and may evolve as we gather real-world feedback.
 {{< /callout >}}
@@ -29,8 +31,6 @@ GoMLX provides a zero-external-dependency profiling architecture split into **tw
 - **`pprof` Flame Graphs & Source View (`.pb.gz`)**: Produced by `report.OpsPProf()` and `report.GoCPUPProf()`. Open interactively with `go tool pprof -http=:8080 <file.pb.gz>`. Supports re-grouping the exact same run by model scope (`ScopesThenSource`, `ScopesOnly`) or by Go source code line (`SourceThenScopes`, `SourceOnly`).
 - **Perfetto / Chrome Trace Timeline (`.json.gz`)**: Produced by `report.ChromeTrace()`. Shows chronological execution spans, parallel branch tracks, optional intra-op worker chunks (`TimelineIntraOp`), step markers, live temporary memory (bytes), and active worker concurrency in [ui.perfetto.dev](https://ui.perfetto.dev/).
 - **Markdown Summary Table**: Produced by `report.Summary()` for immediate CLI / SSH inspection, grouped by `GroupByScope`, `GroupBySource`, or `GroupByOpType`.
-
-{{< lightbox src="/img/profiling.png" alt="Perfetto UI timeline of a GoMLX training step on the Go backend showing GoMLX Host spans, Execute: Trainer#1, Main Executor and parallel Executor tracks, and annotated Slice op metadata" width="2776" height="1572" caption="Example Perfetto timeline captured with `-profile=ops -profile_serve`, showing `GoMLX Host` spans (`dataset.NextBatch`, `Trainer.TrainStep`), `Execute: Trainer#1`, `Main Executor` and parallel `Executor 2..16` tracks, and per-op scope/shape metadata. Click to view full screen." >}}
 
 ---
 
