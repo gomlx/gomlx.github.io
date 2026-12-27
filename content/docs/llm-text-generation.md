@@ -581,7 +581,8 @@ For standard applications, `generate.Generator` handles prefill, dynamic shapes,
 
 When you need finer-grained control — such as separating JIT compilation time from Time-To-First-Token (TTFT) and steady-state decode throughput, implementing teacher-forced accuracy benchmarks against a reference runtime, or applying custom prompt bucketing (`support.TwoBitBucketLen`) on static-shape backends like XLA — you can build custom `model.Exec` prefill and decode executors directly using `kvCacheConfig.SerializeNodes`/`DeserializeNodes`, `graph.DonateTensorBuffer`, and [`sample.SampleWithStrategy`](https://pkg.go.dev/github.com/gomlx/gomlx/ml/zoo/transformer/generate/sample).
 
-See the full reference implementations in `go-huggingface`:
+See the full reference implementations:
 
-* [**`benchmarks/generate`**](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/generate): Full CLI benchmark over the Databricks Dolly 15K dataset with TTFT/decode metrics, Two-Bit prompt bucketing, Ollama side-by-side comparison, and teacher-forced evaluation.
-* [**`examples/gemma4-e4bit/demo`**](https://github.com/gomlx/go-huggingface/tree/main/examples/gemma4-e4bit/demo): Minimal CLI using `generate.Generator` with Gemma 4.
+* [**Ollame**](/docs/ollame/): A complete, pure-Go Ollama-compatible local LLM server and CLI built on `generate` and `go-huggingface`, with OpenAI `/v1/*` APIs, DFlash2 speculative decoding, and a 3-tier prefix KV-cache.
+* [**`go-huggingface/benchmarks/generate`**](https://github.com/gomlx/go-huggingface/tree/main/benchmarks/generate): Full CLI benchmark over the Databricks Dolly 15K dataset with TTFT/decode metrics, Two-Bit prompt bucketing, Ollama side-by-side comparison, and teacher-forced evaluation.
+* [**`go-huggingface/examples/gemma4-e4bit/demo`**](https://github.com/gomlx/go-huggingface/tree/main/examples/gemma4-e4bit/demo): Minimal CLI using `generate.Generator` with Gemma 4.
